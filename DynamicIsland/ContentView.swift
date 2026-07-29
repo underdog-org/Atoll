@@ -50,6 +50,7 @@ struct ContentView: View {
     @ObservedObject var doNotDisturbManager = DoNotDisturbManager.shared
     @ObservedObject var lockScreenManager = LockScreenManager.shared
     @ObservedObject var capsLockManager = CapsLockManager.shared
+    @ObservedObject var biometricManager = BiometricManager.shared
     @ObservedObject var extensionLiveActivityManager = ExtensionLiveActivityManager.shared
     @ObservedObject var extensionNotchExperienceManager = ExtensionNotchExperienceManager.shared
     @ObservedObject var localSendService = LocalSendService.shared
@@ -912,7 +913,15 @@ struct ContentView: View {
                           && coordinator.sneakPeek.value < 0
                           && AirPodsListeningMode.fromHUDSymbol(coordinator.sneakPeek.icon) != nil
 
-                      if currentScreenExpansionType == .battery
+                      // Takes priority over every other live activity: the user's
+                      // finger is on the sensor and this is the feedback for it.
+                      if biometricManager.animationState != .hidden
+                            && vm.notchState == .closed
+                            && !vm.hideOnClosed {
+                        BiometricLiveActivity(state: biometricManager.animationState)
+                            .id("biometric-live-activity")
+                            .transition(.opacity.animation(.smooth(duration: 0.2)))
+                      } else if currentScreenExpansionType == .battery
                             && isBatteryHUDVisibleOnCurrentScreen
                             && vm.notchState == .closed
                             && Defaults[.showPowerStatusNotifications]
@@ -1072,7 +1081,7 @@ struct ContentView: View {
                       }
                   }
               }
-              .conditionalModifier(shouldFixSizeForSneakPeek()) { view in
+              .conditionalModifier(shouldFixSizeForSneakPeek() || biometricManager.animationState != .hidden) { view in
                   view
                       .fixedSize()
               }

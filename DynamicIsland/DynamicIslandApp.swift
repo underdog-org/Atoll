@@ -640,6 +640,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if !AppRuntimeEnvironment.isUITesting {
             PrivacyIndicatorManager.shared.startMonitoring()
         }
+
+        // Setup Touch ID Indicator. The manager gates itself on both the user
+        // preference and the OS version, so it is safe to always call this.
+        if !AppRuntimeEnvironment.isUITesting {
+            BiometricManager.shared.startMonitoring()
+        }
         
         // Setup Real-time Audio Waveform capture if enabled
         if Defaults[.enableRealTimeWaveform] {

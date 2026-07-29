@@ -4126,6 +4126,17 @@ struct LiveActivitiesSettings: View {
             }
 
             Section {
+                Defaults.Toggle(key: .enableTouchIDIndicator) {
+                    Text("Show Touch ID Indicator")
+                }
+                .settingsHighlight(id: highlightID("Show Touch ID Indicator"))
+            } header: {
+                Text("Touch ID Indicator")
+            } footer: {
+                Text("Animates a fingerprint in the notch while Touch ID is authenticating. Requires macOS 26 or later, and stays hidden while the screen is locked.")
+            }
+
+            Section {
                 Defaults.Toggle(key: .enableCameraDetection) {
                     Text("Enable Camera Detection")
                 }
